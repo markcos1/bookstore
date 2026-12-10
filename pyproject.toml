@@ -5,7 +5,7 @@ description = "Bookstore API"
 authors = [
     {name = "marcos",email = "marcos@exemplo.com"}
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12,<4.0"
 dependencies = [
     "pytest (>=9.2.0,<10.0.0)",
     "factory-boy (>=3.3.3,<4.0.0)",
