@@ -1,13 +1,13 @@
 from decimal import Decimal
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from .models import Category, Product, Order
 from .serializers import CategorySerializer, ProductSerializer, OrderSerializer
-
-
 
 
 class CategorySerializerTest(TestCase):
@@ -98,6 +98,10 @@ class OrderSerializerTest(TestCase):
 
 class CategoryViewSetTest(APITestCase):
     def setUp(self):
+        self.user = User.objects.create_user(username="testuser", password="testpassword")
+        self.token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
         self.category = Category.objects.create(title="Ficção")
         self.list_url = reverse("category-list")
         self.detail_url = reverse("category-detail", kwargs={"pk": self.category.id})
@@ -105,7 +109,7 @@ class CategoryViewSetTest(APITestCase):
     def test_list_categories(self):
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data[0]["title"], self.category.title)
+        self.assertEqual(response.data["results"][0]["title"], self.category.title)
 
     def test_retrieve_category(self):
         response = self.client.get(self.detail_url)
@@ -133,6 +137,10 @@ class CategoryViewSetTest(APITestCase):
 
 class ProductViewSetTest(APITestCase):
     def setUp(self):
+        self.user = User.objects.create_user(username="testuser", password="testpassword")
+        self.token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
         self.category = Category.objects.create(title="Livros")
         self.product = Product.objects.create(
             name="Clean Code",
@@ -146,7 +154,7 @@ class ProductViewSetTest(APITestCase):
     def test_list_products(self):
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data[0]["name"], self.product.name)
+        self.assertEqual(response.data["results"][0]["name"], self.product.name)
 
     def test_retrieve_product(self):
         response = self.client.get(self.detail_url)
@@ -184,6 +192,10 @@ class ProductViewSetTest(APITestCase):
 
 class OrderViewSetTest(APITestCase):
     def setUp(self):
+        self.user = User.objects.create_user(username="testuser", password="testpassword")
+        self.token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
         self.category = Category.objects.create(title="Livros")
         self.product_1 = Product.objects.create(
             name="Livro A", price=Decimal("50.00"), category=self.category
@@ -200,7 +212,7 @@ class OrderViewSetTest(APITestCase):
     def test_list_orders(self):
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
+        self.assertEqual(len(response.data["results"]), 1)
 
     def test_retrieve_order(self):
         response = self.client.get(self.detail_url)
@@ -224,4 +236,3 @@ class OrderViewSetTest(APITestCase):
         response = self.client.delete(self.detail_url)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(Order.objects.count(), 0)
-
