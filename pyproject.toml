@@ -5,7 +5,7 @@ description = "Bookstore API"
 authors = [
     {name = "marcos",email = "marcos@exemplo.com"}
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12,<4.0"
 dependencies = [
     "pytest (>=9.2.0,<10.0.0)",
     "factory-boy (>=3.3.3,<4.0.0)",
@@ -17,6 +17,7 @@ dependencies = [
     "gunicorn (>=27.0.1,<28.0.0)",
     "whitenoise (>=6.12.0,<7.0.0)",
     "dj-database-url (>=3.1.2,<4.0.0)"
+    "django-debug-toolbar (>=9.0.0,<10.0.0)"
 ]
 
 
